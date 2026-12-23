@@ -98,7 +98,3 @@ TechCompare/
 ├── requirements.txt
 └── README.md
 ```
-
-## License
-
-MIT — add a LICENSE file before publishing if you want to distribute under this license.
