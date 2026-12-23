@@ -1,0 +1,4 @@
+#benchmark-table table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+#benchmark-table th, #benchmark-table td { padding: .5rem .75rem; border-bottom: 1px solid #333; text-align: center; }
+#benchmark-table td.best { color: #76b900; font-weight: 700; }
+#benchmark-chart { max-height: 420px; }
