@@ -86,7 +86,6 @@ CPU_DETAIL_FIELDS = [
 
 
 def _find_catalog_best(products, key, kind):
-    """Find the max numeric value for a spec key across same-kind products."""
     best_val = None
     best_prod = None
     for p in products:
@@ -122,8 +121,6 @@ def get_product_details(product_id: str):
     kind = product.get("kind")
     all_items = all_products()
     same_kind = [p for p in all_items if p.get("kind") == kind]
-
-    # Ranking place by TDP / VRAM / cores as a lightweight proxy if not stored
     sorted_by_spec = sorted(
         same_kind,
         key=lambda x: (
@@ -150,7 +147,6 @@ def get_product_details(product_id: str):
 
             best_text = None
             if isinstance(raw_val, (int, float)) and not isinstance(raw_val, bool) and key not in ("rank", "release_year"):
-                # Lower is better for process_nm and tdp_w only if comparing efficiency; keep higher=better except process
                 if key == "process_nm":
                     valid = [p.get(key) for p in same_kind if isinstance(p.get(key), (int, float)) and p.get(key) > 0]
                     if valid:
@@ -172,7 +168,6 @@ def get_product_details(product_id: str):
             })
         sections.append({"title": section_title, "rows": rows})
 
-    # Benchmarks block (Gaming / Synthetic / Compute)
     bench_data = get_benchmarks(product_id)
     benchmark_sections = []
     for cat_key, cat_meta in BENCHMARK_META.items():
