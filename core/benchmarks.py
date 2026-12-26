@@ -1,7 +1,6 @@
 from data.catalog import get_product
 from data.benchmarks import get_benchmarks
 
-# Human-readable metadata so the frontend can label things
 BENCHMARK_META = {
     "gaming": {
         "label": "Gaming (FPS)",
@@ -78,7 +77,6 @@ def compare_benchmarks(item_ids, category: str | None = None):
     for cat in cats:
         meta = BENCHMARK_META.get(cat, {})
         test_labels = meta.get("tests", {})
-        # union of tests across selected products, preserving label order
         test_keys = []
         for pid in item_ids:
             for k in get_benchmarks(pid).get(cat, {}):
