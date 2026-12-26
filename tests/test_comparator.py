@@ -1,7 +1,6 @@
 import pytest
 from core.comparator import compare_products
 
-
 def test_compare_two_gpus():
     result = compare_products(["rtx-5090", "rx-9070-xt"])
     assert result["kind"] == "GPU"
