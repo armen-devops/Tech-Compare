@@ -1,4 +1,3 @@
-// static/js/benchmarks.js
 const BENCH_API = "/api";
 
 const VENDOR_COLORS = { NVIDIA: "#76b900", AMD: "#ed1c24", Intel: "#0071c5" };
