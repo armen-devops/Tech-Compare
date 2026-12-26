@@ -58,5 +58,4 @@ def compare_products(product_ids):
 
     return {"kind": products[0]["kind"], "products": products, "rows": rows}
 
-if __name__ == "__main__":
-    compare_benchmarks(["rtx-5090", "rx-9070-xt"], "gaming")
+compare_benchmarks(["rtx-5090", "rx-9070-xt"], "gaming")
