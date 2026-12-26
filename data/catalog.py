@@ -4,7 +4,6 @@ from .intel_gpus import INTEL_GPUS
 from .intel_cpus import INTEL_CPUS
 from .amd_cpus import AMD_CPUS
 
-# Main data source. This dictionary is intentionally in-memory only.
 HARDWARE_CATALOG = {
     "GPU": {
         "NVIDIA": NVIDIA_GPUS,
