@@ -49,9 +49,8 @@ def run_geekbench(workload="compute"):
         return None
     try:
         out = subprocess.check_output([exe, "--" + workload], text=True, timeout=1800)
-        # Geekbench prints a JSON path; simplified here
         print(out[-500:])
-        return None  # parse the JSON file it emits if you want full automation
+        return None
     except Exception as exc:
         print(f"[geekbench failed] {exc}")
         return None
