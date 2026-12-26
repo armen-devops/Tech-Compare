@@ -1,11 +1,3 @@
-"""
-Benchmark runner (manual + auto-where-possible).
-
-Usage:
-    python -m scripts.run_benchmarks --id rtx-4070 --gaming cyberpunk_1440p_ultra=98
-    python -m scripts.run_benchmarks --id ryzen-7-7800x3d --synthetic cinebench_r23_multi=19800
-    python -m scripts.run_benchmarks --auto --id rtx-4070   # runs Geekbench if installed
-"""
 import argparse
 import json
 import platform
