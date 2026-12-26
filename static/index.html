@@ -7,6 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/benchmarks.css">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 <body>
@@ -68,10 +69,26 @@
         <button id="compare-btn" class="primary-btn">Compare products →</button>
       </div>
       <div id="comparison-result"></div>
+      <div class="section-heading space-top">
+        <div><div class="eyebrow">PERFORMANCE DATA</div><h3>Benchmarks</h3><p class="muted">Gaming FPS, synthetic scores and compute performance.</p></div>
+        <div class="bench-controls">
+          <label for="bench-category">Category</label>
+          <select id="bench-category">
+            <option value="gaming">Gaming (FPS)</option>
+            <option value="synthetic">Synthetic</option>
+            <option value="compute">Compute / Productivity</option>
+          </select>
+        </div>
+      </div>
+      <div id="benchmark-section">
+        <canvas id="benchmark-chart" height="320"></canvas>
+        <div id="benchmark-table"></div>
+      </div>
     </section>
     <footer>TECHCOMPARE <span>•</span> Built with Python dictionaries <span>•</span> No database required</footer>
   </main>
   <div id="toast" class="toast"></div>
+  <script src="/static/js/benchmarks.js"></script>
   <script src="/static/js/app.js"></script>
 </body>
 </html>

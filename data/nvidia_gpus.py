@@ -1,5 +1,3 @@
-# Values are included only where they are reasonably established.
-# None means not yet verified/entered; it does not mean zero.
 NVIDIA_GPUS = {
     "rtx-5090": {
         "id": "rtx-5090", "name": "GeForce RTX 5090", "manufacturer": "NVIDIA",

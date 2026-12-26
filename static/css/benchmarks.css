@@ -1,4 +1,72 @@
-#benchmark-table table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
-#benchmark-table th, #benchmark-table td { padding: .5rem .75rem; border-bottom: 1px solid #333; text-align: center; }
-#benchmark-table td.best { color: #76b900; font-weight: 700; }
-#benchmark-chart { max-height: 420px; }
+#benchmark-section {
+  margin-top: 0.5rem;
+}
+
+#benchmark-chart {
+  width: 100%;
+  max-height: 420px;
+  margin-bottom: 1.5rem;
+}
+
+#benchmark-table {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.bench-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+.bench-table thead th {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 2px solid #333;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.bench-table thead th:first-child,
+.bench-table tbody td:first-child {
+  text-align: left;
+}
+
+.bench-table tbody td {
+  padding: 0.55rem 0.75rem;
+  border-bottom: 1px solid #2a2a2a;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.bench-table tbody td.bench-label {
+  color: #bbb;
+}
+
+.bench-table tbody td.best {
+  color: #76b900;
+  font-weight: 700;
+}
+
+.bench-empty,
+.bench-error {
+  padding: 1rem;
+  text-align: center;
+  color: #999;
+}
+
+.bench-error {
+  color: #ed1c24;
+}
+
+.bench-controls {
+  display: flex;
+  gap: 0.75rem;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.bench-controls label {
+  font-size: 0.85rem;
+  color: #999;
+}

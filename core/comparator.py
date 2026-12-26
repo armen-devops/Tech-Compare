@@ -1,4 +1,5 @@
 from data.catalog import get_product
+from core.benchmarks import compare_benchmarks
 
 GPU_FIELDS = [
     ("Architecture", "architecture"),
@@ -57,4 +58,5 @@ def compare_products(product_ids):
 
     return {"kind": products[0]["kind"], "products": products, "rows": rows}
 
-loadBenchmarkCompare(["rtx-5090", "rx-9070-xt"], "gaming");
+if __name__ == "__main__":
+    compare_benchmarks(["rtx-5090", "rx-9070-xt"], "gaming")

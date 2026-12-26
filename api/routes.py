@@ -76,14 +76,6 @@ def benchmarks_gaming(ids: list[str] | None = Query(None)):
     return {"items": gaming_scores(ids)}
 
 
-@router.get("/benchmarks/{product_id}")
-def product_benchmarks(product_id: str):
-    try:
-        return get_item_benchmarks(product_id)
-    except LookupError as exc:
-        raise HTTPException(status_code=404, detail=str(exc)) from exc
-
-
 @router.get("/compare/benchmarks")
 def compare_benchmarks_route(
     ids: list[str] = Query(..., description="Repeat ids, e.g. ?ids=rtx-5090&ids=rx-9070-xt"),
@@ -93,3 +85,11 @@ def compare_benchmarks_route(
         return compare_benchmarks(ids, category)
     except (ValueError, LookupError) as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+
+
+@router.get("/benchmarks/{product_id}")
+def product_benchmarks(product_id: str):
+    try:
+        return get_item_benchmarks(product_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc

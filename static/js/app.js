@@ -60,6 +60,11 @@ function populateCompareSelectors() {
   });
   if ($("compare-a").options.length) $("compare-a").selectedIndex = 0;
   if ($("compare-b").options.length > 1) $("compare-b").selectedIndex = 1;
+  const prefer = ["rtx-5090", "rx-9070-xt"];
+  prefer.forEach((id, i) => {
+    const sel = $(`compare-${i === 0 ? "a" : "b"}`);
+    if ([...sel.options].some(o => o.value === id)) sel.value = id;
+  });
 }
 async function runComparison() {
   const ids = ["compare-a","compare-b","compare-c","compare-d"].map(id => $(id).value).filter(Boolean);
@@ -70,6 +75,9 @@ async function runComparison() {
     const headings = data.products.map(p => `<th>${escapeHtml(p.name)}</th>`).join("");
     const rows = data.rows.map(row => `<tr><td>${escapeHtml(row.label)}</td>${row.values.map(v => `<td>${escapeHtml(v.display)}</td>`).join("")}</tr>`).join("");
     $("comparison-result").innerHTML = `<div class="comparison"><h3>${data.kind} specification comparison</h3><table class="compare-table"><thead><tr><th>Specification</th>${headings}</tr></thead><tbody>${rows}</tbody></table></div>`;
+  
+    const benchCat = $("bench-category")?.value || "gaming";
+    loadBenchmarkCompare(ids, benchCat);
   } catch (err) { toast(err.message); }
 }
 document.addEventListener("click", async event => {
@@ -92,6 +100,11 @@ $("search-input").addEventListener("input", debounce(loadCatalog, 250));
 $("kind-filter").addEventListener("change", loadCatalog);
 $("brand-filter").addEventListener("change", loadCatalog);
 $("compare-btn").addEventListener("click", runComparison);
+
+  $("bench-category")?.addEventListener("change", (e) => {
+  const ids = ["compare-a","compare-b","compare-c","compare-d"].map(id => $(id).value).filter(Boolean);
+  loadBenchmarkCompare(ids, e.target.value);
+});
 function debounce(fn, delay) { let timer; return (...args) => { clearTimeout(timer); timer = setTimeout(() => fn(...args), delay); }; }
 
 (async function init() {
