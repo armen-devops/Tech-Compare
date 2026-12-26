@@ -1,12 +1,12 @@
 venv/
-.venv/
+htmlcov/
 **/__pycache__/
 **/__init__.*
 *.py[cod]
-.pytest_cache/
 .coverage
-htmlcov/
-.idea/
-.vscode/
 .DS_Store
 .env
+.venv/
+.idea/
+.pytest_cache/
+.vscode/
