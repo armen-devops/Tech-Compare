@@ -3,6 +3,7 @@ from core.search import search_products
 from core.comparator import compare_products
 from core.filters import catalog_filters
 from core.ranking import rank_products
+from core.details import get_product_details
 from data.catalog import all_products, get_product
 
 router = APIRouter()
@@ -91,5 +92,13 @@ def compare_benchmarks_route(
 def product_benchmarks(product_id: str):
     try:
         return get_item_benchmarks(product_id)
+    except LookupError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/products/{product_id}/details")
+def product_details_full(product_id: str):
+    try:
+        return get_product_details(product_id)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
