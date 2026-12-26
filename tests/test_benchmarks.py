@@ -19,3 +19,4 @@ def test_compare_benchmarks_rows():
     assert result["category"] == "gaming"
     assert len(result["rows"]) > 0
     assert len(result["rows"][0]["values"]) == 2
+    
