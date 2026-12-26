@@ -14,9 +14,7 @@ def test_compare_requires_two():
 
 
 def test_compare_benchmarks_rows():
-    # replace with two ids that exist in your catalog + have seeded data
     result = compare_benchmarks(["rtx-5090", "rx-9070-xt"], "gaming")
     assert result["category"] == "gaming"
     assert len(result["rows"]) > 0
     assert len(result["rows"][0]["values"]) == 2
-    
