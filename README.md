@@ -101,4 +101,4 @@ TechCompare/
 
 ## WARNING
 
-Project is still in alpha version, and need to be fixed, so its too early to install on ur PC/Laptop. Soon will be available
+Project is still in alpha version, and need to be fixed, so its too early to install on ur PC/Laptop.
