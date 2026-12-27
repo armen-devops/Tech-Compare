@@ -4,6 +4,7 @@ from core.comparator import compare_products
 from core.filters import catalog_filters
 from core.ranking import rank_products
 from core.details import get_product_details
+from data.games import all_games, compare_game
 from data.catalog import all_products, get_product
 
 router = APIRouter()
@@ -102,3 +103,19 @@ def product_details_full(product_id: str):
         return get_product_details(product_id)
     except LookupError as exc:
         raise HTTPException(status_code=404, detail=str(exc)) from exc
+
+
+@router.get("/games")
+def games_list():
+    return {"games": all_games()}
+
+
+@router.get("/compare/game")
+def compare_by_game(
+    ids: list[str] = Query(..., description="Repeat ids, e.g. ?ids=rtx-5090&ids=rx-9070-xt"),
+    game: str = Query(..., description="Game id from /games"),
+):
+    try:
+        return compare_game(ids, game)
+    except (ValueError, LookupError) as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
