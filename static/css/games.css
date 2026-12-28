@@ -1,0 +1,155 @@
+/* static/css/games.css */
+.game-compare-panel {
+  margin: 1.5rem 0 2rem;
+  padding: 1.5rem;
+  background: #14161c;
+  border: 1px solid #2a2e39;
+  border-radius: 12px;
+}
+
+.game-compare-label {
+  display: block;
+  font-size: 1.05rem;
+  font-weight: 600;
+  margin-bottom: 0.75rem;
+}
+
+.game-select {
+  width: 100%;
+  padding: 0.85rem 1rem;
+  background: #1b1f29;
+  border: 1px solid #3564d4;
+  border-radius: 8px;
+  color: #e6e8ee;
+  font-size: 1rem;
+  margin-bottom: 1.5rem;
+  cursor: pointer;
+}
+
+.game-select:focus { outline: 2px solid #5b9dff; }
+
+.game-fps-header {
+  font-size: 1.1rem;
+  font-weight: 700;
+  margin: 1rem 0 0.25rem;
+}
+
+.game-fps-sub {
+  color: #8b93a7;
+  font-size: 0.88rem;
+  margin-bottom: 1rem;
+}
+
+.game-bar-wrap {
+  margin-bottom: 1rem;
+}
+
+.game-bar-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 0.35rem 0;
+}
+
+.game-bar-name {
+  width: 130px;
+  font-size: 0.85rem;
+  color: #b7bfd1;
+  text-align: right;
+}
+
+.game-bar-track {
+  flex: 1;
+  height: 22px;
+  background: #232734;
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.game-bar-fill {
+  height: 100%;
+  border-radius: 6px;
+  transition: width 0.4s ease;
+}
+
+.game-bar-fill.a { background: #35c759; }
+.game-bar-fill.b { background: #8f9aa8; }
+
+.game-bar-value {
+  width: 90px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.game-resolution-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+
+.game-res-card {
+  background: #1b1f29;
+  border: 1px solid #2a2e39;
+  border-radius: 8px;
+  padding: 0.85rem 1rem;
+}
+
+.game-res-card .res-label {
+  color: #8b93a7;
+  font-size: 0.82rem;
+  margin-bottom: 0.35rem;
+}
+
+.game-res-card .res-range {
+  font-size: 1rem;
+  font-weight: 700;
+  color: #35c759;
+}
+
+.game-res-card .res-range.negative { color: #d9534f; }
+
+.game-res-diff {
+  float: right;
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+
+.game-res-diff.positive { color: #35c759; }
+.game-res-diff.negative { color: #d9534f; }
+
+.pros-cons-summary {
+  margin-top: 2rem;
+  padding: 1.5rem;
+  background: #14161c;
+  border: 1px solid #2a2e39;
+  border-radius: 12px;
+}
+
+.pros-cons-summary h3 {
+  margin-bottom: 1rem;
+}
+
+.pros-table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+.pros-table th, .pros-table td {
+  padding: 0.65rem 0.5rem;
+  border-bottom: 1px solid #232734;
+  text-align: left;
+  font-size: 0.92rem;
+}
+
+.pros-table td.win { color: #35c759; font-weight: 700; }
+.pros-table td.lose { color: #8b93a7; }
+
+.verdict-text {
+  font-size: 0.92rem;
+  color: #b7bfd1;
+  line-height: 1.5;
+  padding-top: 0.75rem;
+  border-top: 1px solid #232734;
+}
