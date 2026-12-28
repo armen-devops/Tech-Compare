@@ -1,0 +1,433 @@
+// static/js/app.js
+const API = "/api";
+let products = [];
+let compareSelected = []; // products picked for comparison (max 4)
+const $ = (id) => document.getElementById(id);
+
+async function api(path) {
+  const response = await fetch(`${API}${path}`);
+  const data = await response.json();
+  if (!response.ok) throw new Error(data.detail || "Request failed");
+  return data;
+}
+
+function toast(message) {
+  const el = $("toast");
+  el.textContent = message;
+  el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2300);
+}
+
+function showView(name) {
+  document.querySelectorAll(".view").forEach(v => v.classList.add("hidden"));
+  $(`${name}-view`).classList.remove("hidden");
+  document.querySelectorAll(".nav[data-view]").forEach(b =>
+    b.classList.toggle("active", b.dataset.view === name)
+  );
+  $("page-title").textContent =
+    name === "dashboard" ? "Dashboard" :
+    name === "catalog" ? "Hardware catalog" : "Compare hardware";
+
+  if (name === "catalog") loadCatalog();
+  if (name === "compare") {
+    populateCompareSelectors();
+    syncGameSelectState();
+  }
+}
+
+function productCard(p) {
+  const specs = p.kind === "GPU"
+    ? [`${p.vram_gb ?? "—"} GB VRAM`, p.architecture, p.memory_type ?? "Memory N/A"]
+    : [`${p.cores ?? "—"} cores`, `${p.threads ?? "—"} threads`, p.socket ?? "Socket N/A"];
+  return `<article class="product-card">
+    <div class="product-top"><span class="type-tag">${p.kind}</span><span class="brand-tag">${p.manufacturer}</span></div>
+    <h4>${escapeHtml(p.name)}</h4><div class="sub">${escapeHtml(p.family)} · ${escapeHtml(p.architecture)}</div>
+    <div class="mini-specs">${specs.map(s => `<span>${escapeHtml(String(s))}</span>`).join("")}</div>
+    <div class="card-actions"><span class="muted">${p.release_year ?? "Year N/A"}</span><button class="text-btn" data-detail="${p.id}">View specifications ↗</button></div>
+  </article>`;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, c => ({
+    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#039;"
+  }[c]));
+}
+
+async function loadOverview() {
+  const data = await api("/overview");
+  $("total-count").textContent = data.total;
+  $("gpu-count").textContent = data.gpus;
+  $("cpu-count").textContent = data.cpus;
+  $("brand-count").textContent = data.manufacturers.length;
+}
+
+async function loadCatalog() {
+  const params = new URLSearchParams();
+  const q = $("search-input").value.trim();
+  const kind = $("kind-filter").value;
+  const brand = $("brand-filter").value;
+  if (q) params.set("q", q);
+  if (kind) params.set("kind", kind);
+  if (brand) params.set("manufacturer", brand);
+
+  const data = await api(`/products?${params.toString()}`);
+  products = data.items;
+  $("catalog-count").textContent = `${data.count} products`;
+  $("product-grid").innerHTML = data.items.length
+    ? data.items.map(productCard).join("")
+    : `<div class="empty">No hardware matched your search.</div>`;
+}
+
+// ===================== SEARCHABLE COMPARE PICKER =====================
+
+function renderSelectedChips() {
+  const row = $("compare-selected-row");
+  if (!row) return;
+
+  if (!compareSelected.length) {
+    row.innerHTML = `<span class="muted" style="font-size:.85rem">No products selected yet — search below to add up to 4.</span>`;
+  } else {
+    row.innerHTML = compareSelected.map(p => `
+      <span class="compare-chip">
+        <span class="chip-kind">${escapeHtml(p.kind)}</span>
+        <span>${escapeHtml(p.name)}</span>
+        <button type="button" class="chip-remove" data-remove="${p.id}" aria-label="Remove">✕</button>
+      </span>`).join("");
+  }
+
+  const kindPillLabel = $("compare-kind-label");
+  const kindIcon = document.querySelector(".compare-kind-pill .kind-icon");
+  const kinds = [...new Set(compareSelected.map(p => p.kind))];
+  if (kindIcon) kindIcon.textContent = kinds[0] === "GPU" ? "▧" : kinds[0] === "CPU" ? "◉" : "＋";
+  if (kindPillLabel) kindPillLabel.textContent = kinds[0] || "Any";
+
+  syncGameSelectState();
+}
+
+function openCompareDropdown() {
+  $("compare-dropdown-menu")?.classList.remove("hidden");
+  renderCompareDropdownList($("compare-search-input")?.value || "");
+}
+
+function closeCompareDropdown() {
+  $("compare-dropdown-menu")?.classList.add("hidden");
+}
+
+function renderCompareDropdownList(query) {
+  const list = $("compare-dropdown-list");
+  const title = $("compare-group-title");
+  if (!list) return;
+
+  const q = (query || "").trim().toLowerCase();
+  const selectedIds = new Set(compareSelected.map(p => p.id));
+  const lockedKind = compareSelected[0]?.kind || null;
+
+  let matches = products.filter(p => {
+    if (selectedIds.has(p.id)) return false;
+    if (lockedKind && p.kind !== lockedKind) return false;
+    if (!q) return true;
+    return (
+      (p.name || "").toLowerCase().includes(q) ||
+      (p.manufacturer || "").toLowerCase().includes(q) ||
+      (p.family || "").toLowerCase().includes(q) ||
+      (p.architecture || "").toLowerCase().includes(q)
+    );
+  }).slice(0, 40);
+
+  if (title) title.textContent = lockedKind ? `${lockedKind}s` : "GPUs & CPUs";
+
+  if (!matches.length) {
+    list.innerHTML = `<div class="compare-dropdown-empty">No matching hardware found. Try another name.</div>`;
+    return;
+  }
+
+  list.innerHTML = matches.map(p => {
+    const logoClass = p.manufacturer === "NVIDIA" ? "nvidia" :
+                      p.manufacturer === "AMD" ? "amd" : "intel";
+    const logoText = p.manufacturer === "NVIDIA" ? "NV" :
+                     p.manufacturer === "AMD" ? "A" : "in";
+    return `
+      <div class="compare-dropdown-item" data-pick="${p.id}">
+        <span class="brand-logo ${logoClass}">${logoText}</span>
+        <span>${escapeHtml(p.name)}</span>
+      </div>`;
+  }).join("");
+}
+
+function addCompareProduct(productId) {
+  if (compareSelected.length >= 4) {
+    toast("You can compare up to 4 products at once.");
+    return;
+  }
+  const p = products.find(x => x.id === productId);
+  if (!p) return;
+  if (compareSelected.some(x => x.id === productId)) return;
+  if (compareSelected.length && compareSelected[0].kind !== p.kind) {
+    toast(`Cannot mix ${compareSelected[0].kind} and ${p.kind}. Clear selection to switch type.`);
+    return;
+  }
+  compareSelected.push(p);
+  renderSelectedChips();
+  closeCompareDropdown();
+  const input = $("compare-search-input");
+  if (input) { input.value = ""; input.focus(); }
+}
+
+function removeCompareProduct(productId) {
+  compareSelected = compareSelected.filter(p => p.id !== productId);
+  renderSelectedChips();
+}
+
+function selectedCompareIds() {
+  return compareSelected.map(p => p.id);
+}
+
+// Called when entering the compare view
+function populateCompareSelectors() {
+  if (!compareSelected.length) {
+    // Optional: pre-load the two real GPUs so benchmarks/games work right away
+    const prefer = ["rtx-5090", "rx-9070-xt"];
+    compareSelected = prefer
+      .map(id => products.find(p => p.id === id))
+      .filter(Boolean);
+  }
+  renderSelectedChips();
+  renderCompareDropdownList("");
+}
+
+// ---- GPU-only subset for game comparison ----
+function selectedGpuIds() {
+  return compareSelected.filter(p => p.kind === "GPU").map(p => p.id);
+}
+
+function syncGameSelectState() {
+  const gpuIds = selectedGpuIds();
+  const gameSel = $("game-select");
+  if (!gameSel) return;
+  gameSel.disabled = gpuIds.length < 2;
+  const pairNames = $("game-pair-names");
+  if (pairNames) {
+    pairNames.textContent = gpuIds.length >= 2
+      ? gpuIds.map(id => {
+          const p = products.find(x => x.id === id);
+          return p ? p.name : id;
+        }).join(" and ")
+      : "the selected GPUs";
+  }
+  if (gpuIds.length < 2 && $("game-compare-result")) {
+    $("game-compare-result").innerHTML = "";
+  }
+}
+
+async function runComparison() {
+  const ids = selectedCompareIds();
+  if (ids.length < 2) return toast("Add at least two products to compare.");
+  if (new Set(ids).size !== ids.length) return toast("Duplicate products selected.");
+
+  try {
+    const query = ids.map(id => `ids=${encodeURIComponent(id)}`).join("&");
+    const data = await api(`/compare?${query}`);
+
+    const headings = data.products.map(p => `<th>${escapeHtml(p.name)}</th>`).join("");
+    const rows = data.rows.map(row =>
+      `<tr><td>${escapeHtml(row.label)}</td>${row.values.map(v =>
+        `<td>${escapeHtml(v.display)}</td>`
+      ).join("")}</tr>`
+    ).join("");
+
+    $("comparison-result").innerHTML =
+      `<div class="comparison"><h3>${data.kind} specification comparison</h3>` +
+      `<table class="compare-table"><thead><tr><th>Specification</th>${headings}</tr></thead>` +
+      `<tbody>${rows}</tbody></table></div>`;
+
+    // Benchmarks (all products with seeded data)
+    const benchCat = $("bench-category")?.value || "";
+    loadBenchmarkCompare(ids, benchCat);
+
+    // Game comparison (GPUs only, 2+ ids)
+    const gpuIds = selectedGpuIds();
+    const gameSel = $("game-select");
+    if (gameSel) {
+      if (gpuIds.length >= 2 && gameSel.value) {
+        loadGameComparison(gpuIds, gameSel.value);
+      } else if (gpuIds.length >= 2 && !gameSel.value) {
+        gameSel.value = gameSel.options[1]?.value || "";
+        if (gameSel.value) loadGameComparison(gpuIds, gameSel.value);
+      } else if ($("game-compare-result")) {
+        $("game-compare-result").innerHTML =
+          `<p class="game-fps-sub">Game benchmarks are available when two or more GPUs are selected.</p>`;
+      }
+    }
+  } catch (err) {
+    toast(err.message);
+  }
+}
+
+// ===================== PRODUCT DETAILS MODAL =====================
+
+async function openProductDetails(productId) {
+  const modal = $("details-modal");
+  const body = $("details-body");
+  if (!modal || !body) return;
+  modal.classList.remove("hidden");
+  body.innerHTML = `<div class="details-sub">Loading specifications…</div>`;
+  try {
+    const data = await api(`/products/${encodeURIComponent(productId)}/details`);
+    body.innerHTML = renderProductDetails(data);
+  } catch (err) {
+    body.innerHTML = `<div class="details-sub">Error: ${escapeHtml(err.message)}</div>`;
+  }
+}
+
+function renderProductDetails(data) {
+  const p = data.product;
+  const header = `
+    <div class="details-header">
+      <div class="eyebrow">${escapeHtml(p.manufacturer)} · ${escapeHtml(p.kind)} · ${escapeHtml(p.family || "")}</div>
+      <h2>${escapeHtml(p.name)}</h2>
+      <div class="details-sub">${escapeHtml(p.description || "Detailed hardware specifications and benchmark performance.")}</div>
+    </div>`;
+
+  const sectionsHtml = data.sections.map(sec => {
+    const rows = sec.rows.map(r => `
+      <tr>
+        <td class="d-label">${escapeHtml(r.label)}</td>
+        <td class="d-val">${escapeHtml(String(r.display))}</td>
+        <td class="d-best">${r.best_display ? escapeHtml(r.best_display) : ""}</td>
+      </tr>`).join("");
+    return `
+      <div class="details-section">
+        <h3>${escapeHtml(sec.title)}</h3>
+        <table class="details-table"><tbody>${rows}</tbody></table>
+      </div>`;
+  }).join("");
+
+  const benchHtml = data.benchmarks.length ? `
+    <div class="details-section">
+      <h3>Benchmarks</h3>
+      <div class="bench-details-grid">
+        ${data.benchmarks.map(b => `
+          <div class="bench-details-card">
+            <h4>${escapeHtml(b.title)}</h4>
+            <ul>
+              ${b.rows.map(r => `<li><span>${escapeHtml(r.label)}</span><b>${escapeHtml(r.display)}</b></li>`).join("")}
+            </ul>
+          </div>`).join("")}
+      </div>
+    </div>` : "";
+
+  return header + sectionsHtml + benchHtml;
+}
+
+function closeProductDetails() {
+  $("details-modal")?.classList.add("hidden");
+}
+
+// ===================== EVENT LISTENERS =====================
+
+document.addEventListener("click", async event => {
+  const nav = event.target.closest("[data-view]");
+  if (nav) showView(nav.dataset.view);
+
+  const go = event.target.closest("[data-go]");
+  if (go) showView(go.dataset.go);
+
+  const kind = event.target.closest("[data-kind]");
+  if (kind) {
+    showView("catalog");
+    $("kind-filter").value = kind.dataset.kind;
+    loadCatalog();
+  }
+
+  const brand = event.target.closest("[data-brand]");
+  if (brand) {
+    showView("catalog");
+    $("brand-filter").value = brand.dataset.brand;
+    loadCatalog();
+  }
+
+  const detail = event.target.closest("[data-detail]");
+  if (detail) openProductDetails(detail.dataset.detail);
+
+  const closeBtn = event.target.closest("#details-close");
+  if (closeBtn) closeProductDetails();
+
+  if (event.target.id === "details-modal") closeProductDetails();
+
+  // Close compare dropdown when clicking outside
+  if (!event.target.closest(".compare-dropdown") && !event.target.closest("#compare-dropdown-toggle")) {
+    closeCompareDropdown();
+  }
+
+  // Chip remove buttons
+  const removeBtn = event.target.closest("[data-remove]");
+  if (removeBtn) removeCompareProduct(removeBtn.dataset.remove);
+});
+
+$("search-input").addEventListener("input", debounce(loadCatalog, 250));
+$("kind-filter").addEventListener("change", loadCatalog);
+$("brand-filter").addEventListener("change", loadCatalog);
+$("compare-btn")?.addEventListener("click", runComparison);
+
+// Benchmark category change
+$("bench-category")?.addEventListener("change", (e) => {
+  const ids = selectedCompareIds();
+  if (ids.length >= 2) loadBenchmarkCompare(ids, e.target.value);
+});
+
+// Game selection change (GPU-only)
+$("game-select")?.addEventListener("change", (e) => {
+  const gpuIds = selectedGpuIds();
+  if (gpuIds.length < 2) {
+    if ($("game-compare-result")) {
+      $("game-compare-result").innerHTML =
+        `<p class="game-fps-sub">Select at least two GPUs to compare game performance.</p>`;
+    }
+    return;
+  }
+  if (e.target.value) loadGameComparison(gpuIds, e.target.value);
+});
+
+// ---- Searchable compare dropdown listeners ----
+$("compare-search-input")?.addEventListener("focus", openCompareDropdown);
+$("compare-search-input")?.addEventListener("input", (e) => {
+  openCompareDropdown();
+  renderCompareDropdownList(e.target.value);
+});
+$("compare-dropdown-toggle")?.addEventListener("click", () => {
+  const menu = $("compare-dropdown-menu");
+  if (menu?.classList.contains("hidden")) openCompareDropdown();
+  else closeCompareDropdown();
+});
+$("compare-dropdown-list")?.addEventListener("click", (e) => {
+  const item = e.target.closest("[data-pick]");
+  if (item) addCompareProduct(item.dataset.pick);
+});
+$("compare-clear-btn")?.addEventListener("click", () => {
+  compareSelected = [];
+  renderSelectedChips();
+  $("comparison-result").innerHTML = "";
+  if ($("game-compare-result")) $("game-compare-result").innerHTML = "";
+  renderCompareDropdownList("");
+});
+
+function debounce(fn, delay) {
+  let timer;
+  return (...args) => {
+    clearTimeout(timer);
+    timer = setTimeout(() => fn(...args), delay);
+  };
+}
+
+// ---- Init ----
+(async function init() {
+  try {
+    await loadOverview();
+    const data = await api("/products");
+    products = data.items;
+    loadGameList(); // from games.js
+    populateCompareSelectors();
+  } catch (err) {
+    toast(`API error: ${err.message}`);
+  }
+})();
