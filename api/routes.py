@@ -1,11 +1,11 @@
 from fastapi import APIRouter, HTTPException, Query
-from core.search import search_products
 from core.comparator import compare_products
+from core.details import get_product_details
 from core.filters import catalog_filters
 from core.ranking import rank_products
-from core.details import get_product_details
-from data.games import all_games, compare_game
+from core.search import search_products
 from data.catalog import all_products, get_product
+from data.games import all_games, compare_game
 
 router = APIRouter()
 
