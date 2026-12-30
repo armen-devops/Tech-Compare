@@ -4,8 +4,8 @@ from core.details import get_product_details
 from core.filters import catalog_filters
 from core.ranking import rank_products
 from core.search import search_products
-from data.catalog import all_products, get_product
 from data.games import all_games, compare_game
+from data.catalog import all_products, get_product
 
 router = APIRouter()
 
