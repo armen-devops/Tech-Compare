@@ -1,0 +1,197 @@
+/* static/css/theme.css
+   Light-mode overrides matching VS Code Light Modern palette
+   (overrides sidebar.css, benchmarks.css, details.css, games.css, compare-search.css)
+*/
+
+html[data-theme="light"] .sidebar {
+  background: #f8f8f8;
+}
+
+html[data-theme="light"] .sidebar-toggle,
+html[data-theme="light"] .compare-dropdown-toggle {
+  background: #eceef2;
+  border-color: #d0d7de;
+  color: #424a53;
+}
+
+/* Compare searchable picker */
+html[data-theme="light"] .compare-picker-v2,
+html[data-theme="light"] .game-compare-panel,
+html[data-theme="light"] .pros-cons-summary {
+  background: #ffffff;
+  border-color: #d0d7de;
+}
+
+html[data-theme="light"] .compare-chip {
+  background: #eef1f5;
+  border-color: #d0d7de;
+  color: #1f2328;
+}
+
+html[data-theme="light"] .compare-chip .chip-kind {
+  background: #ddf4ff;
+  color: #0969da;
+}
+
+html[data-theme="light"] .compare-kind-pill {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+  color: #4b5563;
+}
+
+html[data-theme="light"] .compare-search-input {
+  background: #ffffff;
+  border-color: #0969da;
+  color: #1f2328;
+}
+
+html[data-theme="light"] .compare-dropdown-menu {
+  background: #ffffff;
+  color: #1f2328;
+  border: 1px solid #d0d7de;
+}
+
+html[data-theme="light"] .compare-dropdown-group-title {
+  color: #6e7781;
+}
+
+html[data-theme="light"] .compare-dropdown-item {
+  color: #0969da;
+}
+
+html[data-theme="light"] .compare-dropdown-item:hover {
+  background: #f3f6fa;
+}
+
+html[data-theme="light"] .compare-dropdown-empty {
+  color: #6e7781;
+}
+
+/* Games panel */
+html[data-theme="light"] .game-select {
+  background: #ffffff;
+  border-color: #0969da;
+  color: #1f2328;
+}
+
+/* Game resolution cards */
+html[data-theme="light"] .game-fps-card,
+html[data-theme="light"] .game-res-card {
+  background: #ffffff;
+  border-color: #d0d7de;
+}
+
+html[data-theme="light"] .game-fps-card .fps-res-label,
+html[data-theme="light"] .game-res-card .res-label {
+  color: #6e7781;
+}
+
+html[data-theme="light"] .game-fps-card .fps-product-name {
+  color: #6e7781;
+}
+
+html[data-theme="light"] .game-fps-card .fps-res-range,
+html[data-theme="light"] .game-fps-card .fps-res-diff,
+html[data-theme="light"] .game-res-card .res-range,
+html[data-theme="light"] .game-res-diff.positive {
+  color: #1a7f37;
+}
+
+html[data-theme="light"] .game-fps-card .fps-res-diff.negative,
+html[data-theme="light"] .game-res-card .res-range.negative,
+html[data-theme="light"] .game-res-diff.negative {
+  color: #cf222e;
+}
+
+/* Pros/cons table & verdict */
+html[data-theme="light"] .pros-table th,
+html[data-theme="light"] .pros-table td {
+  border-bottom-color: #e0e2e6;
+  color: #1f2328;
+}
+
+html[data-theme="light"] .pros-table td.lose {
+  color: #6e7781;
+}
+
+html[data-theme="light"] .pros-table td.win {
+  color: #1a7f37;
+}
+
+html[data-theme="light"] .verdict-text {
+  color: #4b5563;
+  border-top-color: #e0e2e6;
+}
+
+/* Details modal */
+html[data-theme="light"] .modal-overlay {
+  background: rgba(31, 35, 40, 0.45);
+}
+
+html[data-theme="light"] .modal-content {
+  background: #ffffff;
+  color: #1f2328;
+  border-color: #d0d7de;
+}
+
+html[data-theme="light"] .modal-close {
+  background: #eceef2;
+  color: #1f2328;
+}
+
+html[data-theme="light"] .details-section h3 {
+  color: #1f2328;
+}
+
+html[data-theme="light"] .details-table td {
+  border-bottom-color: #e0e2e6;
+}
+
+html[data-theme="light"] .details-table td.d-label {
+  color: #4b5563;
+}
+
+html[data-theme="light"] .details-table td.d-val {
+  color: #0969da;
+}
+
+html[data-theme="light"] .details-table td.d-best,
+html[data-theme="light"] .details-sub,
+html[data-theme="light"] .details-section p.section-desc {
+  color: #6e7781;
+}
+
+html[data-theme="light"] .bench-details-card {
+  background: #f6f8fa;
+  border-color: #d0d7de;
+}
+
+html[data-theme="light"] .bench-details-card h4 {
+  color: #1a7f37;
+}
+
+html[data-theme="light"] .bench-details-card li {
+  border-bottom-color: #e0e2e6;
+}
+
+/* Benchmarks table (if any remains) */
+html[data-theme="light"] .bench-table thead th {
+  border-bottom-color: #d0d7de;
+}
+
+html[data-theme="light"] .bench-table tbody td {
+  border-bottom-color: #e0e2e6;
+}
+
+html[data-theme="light"] .bench-table tbody td.bench-label {
+  color: #4b5563;
+}
+
+html[data-theme="light"] .bench-table tbody td.best {
+  color: #1a7f37;
+}
+
+html[data-theme="light"] .bench-empty,
+html[data-theme="light"] .bench-error {
+  color: #6e7781;
+}
